@@ -1,29 +1,22 @@
 syntax = "proto3";
-package user;
 
-option java_package = "com.fivontwov.grpc.user";
 option java_multiple_files = true;
-
-message GetUsersRequest {
-  string search = 1;
-  int64 page = 2;
-  int64 size = 3;
-  string sort = 4; // "asc"|"desc"
-  string name = 5; // column name to sort
-  int64 id = 6; // optional: get specific user by id
-}
-
-message User {
-  int64 id = 1;
-  string username = 2;
-  string email = 3;
-}
-
-message GetUsersResponse {
-  repeated User users = 1;
-  int64 total = 2;
-}
+option java_package = "com.dpp.ddp_study_management.proto";
+option java_outer_classname = "UserProto";
 
 service UserService {
-  rpc GetUsers(GetUsersRequest) returns (GetUsersResponse);
+    rpc GetUserById (UserRequest) returns (UserResponse);
+}
+
+message UserRequest {
+    int64 id = 1;
+}
+
+message UserResponse {
+    int64 id = 1;
+    string username = 2;
+    string name = 3;
+    string email = 4;
+    string role = 5;
+    string createdAt = 6;
 }

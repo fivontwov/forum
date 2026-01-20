@@ -1,8 +1,6 @@
 package com.fivontwov.controller;
 
-import com.fivontwov.dto.AddCommentRequest;
-import com.fivontwov.dto.CreateTopicRequest;
-import com.fivontwov.dto.VoteRequest;
+import com.fivontwov.dto.*;
 import com.fivontwov.model.Comment;
 import com.fivontwov.model.Topic;
 import com.fivontwov.repo.CommentRepository;
@@ -44,20 +42,20 @@ public class TopicController {
     }
 
     @GetMapping("/{topicId}")
-    public ResponseEntity<Topic> getTopic(@PathVariable Long topicId) {
-        return topicRepository.findById(topicId)
+    public ResponseEntity<TopicWithUserDTO> getTopic(@PathVariable Long topicId) {
+        return topicService.getTopicWithUser(topicId)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping
-    public ResponseEntity<List<Topic>> getAllTopics() {
-        return ResponseEntity.ok(topicRepository.findAll());
+    public ResponseEntity<List<TopicWithUserDTO>> getAllTopics() {
+        return ResponseEntity.ok(topicService.getAllTopicsWithUser());
     }
 
     @GetMapping("/{topicId}/comments")
-    public ResponseEntity<List<Comment>> listComments(@PathVariable Long topicId) {
-        return ResponseEntity.ok(commentRepository.findByTopicId(topicId));
+    public ResponseEntity<List<CommentWithUserDTO>> listComments(@PathVariable Long topicId) {
+        return ResponseEntity.ok(topicService.getCommentsWithUser(topicId));
     }
 
     @DeleteMapping("/{topicId}")
@@ -70,8 +68,8 @@ public class TopicController {
     }
 
     @GetMapping("/{topicId}/comments/{commentId}")
-    public ResponseEntity<Comment> getComment(@PathVariable Long topicId, @PathVariable Long commentId) {
-        return commentRepository.findById(commentId)
+    public ResponseEntity<CommentWithUserDTO> getComment(@PathVariable Long topicId, @PathVariable Long commentId) {
+        return topicService.getCommentWithUser(commentId)
                 .filter(c -> c.getTopicId().equals(topicId))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());

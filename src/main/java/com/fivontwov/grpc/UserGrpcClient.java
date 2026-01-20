@@ -1,11 +1,8 @@
 package com.fivontwov.grpc;
 
-// gRPC disabled - keeping file for reference only
-/*
-import com.fivontwov.grpc.user.GetUsersRequest;
-import com.fivontwov.grpc.user.GetUsersResponse;
-import com.fivontwov.grpc.user.User;
-import com.fivontwov.grpc.user.UserServiceGrpc;
+import com.dpp.ddp_study_management.proto.UserRequest;
+import com.dpp.ddp_study_management.proto.UserResponse;
+import com.dpp.ddp_study_management.proto.UserServiceGrpc;
 import io.grpc.Status;
 import io.grpc.StatusRuntimeException;
 import lombok.RequiredArgsConstructor;
@@ -19,43 +16,25 @@ import java.util.Optional;
 @Slf4j
 public class UserGrpcClient {
 
-    private final UserServiceGrpc.UserServiceBlockingStub userBlockingStub;
+    private final UserServiceGrpc.UserServiceBlockingStub userStub;
 
-    public Optional<User> getUserById(long id) {
+    public Optional<UserResponse> getUserById(long id) {
+        UserRequest request = UserRequest.newBuilder()
+                .setId(id)
+                .build();
+
         try {
-            log.info("Fetching user from User Service with id: {}", id);
-            GetUsersRequest request = GetUsersRequest.newBuilder()
-                    .setId(id)
-                    .build();
-            
-            GetUsersResponse response = userBlockingStub.getUsers(request);
-            
-            if (response.getUsersCount() == 0) {
-                log.warn("No user found with id: {}", id);
-                return Optional.empty();
-            }
-            
-            User user = response.getUsersList().stream()
-                    .findFirst()
-                    .orElse(null);
-            
-            if (user != null) {
-                log.info("Successfully fetched user with id: {} and email: {}", id, user.getEmail());
-            }
-            
-            return Optional.ofNullable(user);
+            UserResponse response = userStub.getUserById(request);
+            return Optional.of(response);
+
         } catch (StatusRuntimeException e) {
-            if (e.getStatus() == Status.NOT_FOUND) {
-                log.warn("User not found with id: {}", id);
+            if (e.getStatus().getCode() == Status.Code.NOT_FOUND) {
+                log.warn("User not found with id {}", id);
                 return Optional.empty();
             }
-            log.error("Error calling User Service for user id: {}, Status: {}, Message: {}", 
-                    id, e.getStatus(), e.getMessage(), e);
-            throw new RuntimeException("Failed to fetch user with id: " + id, e);
-        } catch (Exception e) {
-            log.error("Unexpected error while fetching user with id: {}", id, e);
-            throw new RuntimeException("Error communicating with User Service", e);
+
+            log.error("Error calling UserService.getUserById, id={}", id, e);
+            throw e;
         }
     }
 }
-*/
